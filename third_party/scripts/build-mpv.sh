@@ -11,6 +11,20 @@ build="$(dep_build mpv)"
 
 reset_build_dir "$build"
 
+# The WebDAV Blu-ray reader uses the system libcurl. Expose just this SDK
+# library to pkg-config, keeping third-party lookups inside our prefix.
+curl_version="$(awk '$2 == "LIBCURL_VERSION" {gsub(/"/, "", $3); print $3}' \
+  "$SDKROOT/usr/include/curl/curlver.h")"
+[[ -n "$curl_version" ]] || die "missing libcurl version in the macOS SDK"
+mkdir -p "$build/sdk-pkgconfig"
+cat > "$build/sdk-pkgconfig/libcurl.pc" <<EOF
+Name: libcurl
+Description: macOS SDK libcurl
+Version: $curl_version
+Libs: -lcurl
+EOF
+export PKG_CONFIG_LIBDIR="$build/sdk-pkgconfig:$PKG_CONFIG_LIBDIR"
+
 opts=(
   -Dlibbluray=enabled # 提供原生 bd:// 输入。
   -Ddefault_library=shared # 构建动态库，产出 libmpv.dylib 及动态依赖。
@@ -29,6 +43,7 @@ mpv_options=(
   dvdnav=disabled # 关闭 DVD 菜单/导航支持，避免 libdvdnav 依赖。
   javascript=disabled # 关闭 MuJS JavaScript 脚本后端，保留 Lua 即可。
   libavdevice=disabled # 关闭 FFmpeg 设备采集库，摄像头/采集卡才需要。
+  libcurl=disabled # 独立网络后端需要 curl 7.88+；蓝光 WebDAV 单独链接系统 libcurl。
   pthread-debug=disabled # 关闭 pthread 调试包装，开发诊断才需要。
   rubberband=disabled # 关闭变速不变调音频处理，避免额外依赖和许可证复杂度。
   sdl2-gamepad=disabled # 关闭 SDL2 手柄输入支持，当前播放器不需要。
