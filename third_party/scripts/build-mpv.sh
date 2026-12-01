@@ -12,6 +12,7 @@ build="$(dep_build mpv)"
 reset_build_dir "$build"
 
 opts=(
+  -Dlibbluray=enabled # 提供原生 bd:// 输入。
   -Ddefault_library=shared # 构建动态库，产出 libmpv.dylib 及动态依赖。
 )
 
@@ -28,7 +29,6 @@ mpv_options=(
   dvdnav=disabled # 关闭 DVD 菜单/导航支持，避免 libdvdnav 依赖。
   javascript=disabled # 关闭 MuJS JavaScript 脚本后端，保留 Lua 即可。
   libavdevice=disabled # 关闭 FFmpeg 设备采集库，摄像头/采集卡才需要。
-  libbluray=disabled # 关闭蓝光盘支持，避免 libbluray 依赖。
   pthread-debug=disabled # 关闭 pthread 调试包装，开发诊断才需要。
   rubberband=disabled # 关闭变速不变调音频处理，避免额外依赖和许可证复杂度。
   sdl2-gamepad=disabled # 关闭 SDL2 手柄输入支持，当前播放器不需要。

@@ -28,6 +28,12 @@ VideoToolbox, Lua scripts, zimg, libarchive, and uchardet. It disables GPL and
 nonfree codec dependencies, rubberband, JavaScript, DVD/CD support, and Swift
 runtime integration.
 
+For unencrypted Blu-ray discs, directories, and UDF ISO images, open `bd://`
+with mpv's `bluray-device` set to the source path. The bundle ships libbluray
+and libudfread and uses the same FreeType and libxml2 libraries as the player.
+BD-J menus require additional Java components. This profile omits the BD-J JAR,
+a Java runtime, Fontconfig, and disc decryption libraries.
+
 ## CI
 
 `.github/workflows/build.yml` builds both macOS architectures on GitHub Actions,

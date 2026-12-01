@@ -45,6 +45,8 @@ build_order=(
   libarchive
   libplacebo
   libxml2
+  libudfread
+  libbluray
   ffmpeg
   mpv
 )

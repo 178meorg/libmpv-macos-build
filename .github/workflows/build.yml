@@ -107,6 +107,21 @@ jobs:
           rm -rf "$check_dir"
           mkdir -p "$check_dir"
           tar -xzf "$pkg" -C "$check_dir"
+          lib_dir="$check_dir/$(basename "$pkg" .tar.gz)/lib"
+          check_link() {
+            local binary="$1" name="$2" dep
+            dep="$(otool -L "$binary" | awk -v name="$name" \
+              '$1 ~ ("^@rpath/" name "[.][0-9.]*dylib$") {print $1}')"
+            test -n "$dep" && test -f "$lib_dir/${dep##*/}" || {
+              echo "Missing bundled $name dependency for $binary" >&2
+              return 1
+            }
+            printf '%s\n' "$lib_dir/${dep##*/}"
+          }
+          bluray="$(check_link "$lib_dir/libmpv.dylib" libbluray)"
+          for name in libudfread libfreetype libxml2; do
+            check_link "$bluray" "$name"
+          done
           third_party/scripts/audit-macos-minver.sh "$check_dir" "${MACOSX_DEPLOYMENT_TARGET}"
           third_party/scripts/audit-rpaths.sh "$check_dir"
           third_party/scripts/audit-forbidden-paths.sh "$check_dir"
